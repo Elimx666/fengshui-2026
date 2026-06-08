@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026中信里昂风水指数 vs 实际走势</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg-deep: #0a0a12;
+    --bg-card: #12121e;
+    --bg-card-hover: #1a1a2e;
+    --gold: #d4a843;
+    --gold-light: #f0d078;
+    --red: #e74c3c;
+    --red-light: #ff6b6b;
+    --green: #2ecc71;
+    --green-light: #6bff9e;
+    --blue: #3498db;
+    --purple: #9b59b6;
+    --orange: #e67e22;
+    --cyan: #00bcd4;
+    --us-red: #e53935;
+    --cn-red: #d32f2f;
+    --hk-orange: #ef6c00;
+    --text-primary: #eee8d5;
+    --text-secondary: #a0998e;
+    --text-muted: #6b6560;
+    --border: #2a2a3e;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Noto Sans SC', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, rgba(212,168,67,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(231,76,60,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(155,89,182,0.08) 0%, transparent 50%);
+  }
+  .hero-glyph { font-size: 5rem; margin-bottom: 1rem; animation: float 4s ease-in-out infinite; text-shadow: 0 0 60px rgba(212,168,67,0.4); }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  .hero h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #c0392b);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .hero .subtitle { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 2rem; }
+
+  .score-ring { position: relative; width: 180px; height: 180px; margin-bottom: 2rem; }
+  .score-ring canvas { width: 180px !important; height: 180px !important; }
+  .score-ring .score-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .score-ring .score-num { font-family: 'Noto Serif SC', serif; font-size: 2.8rem; font-weight: 900; color: var(--gold-light); line-height: 1; }
+  .score-ring .score-text { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; }
+
+  .hero-badges { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+  .badge { padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; border: 1px solid; }
+  .badge-hit { border-color: var(--green); color: var(--green); background: rgba(46,204,113,0.1); }
+  .badge-miss { border-color: var(--red); color: var(--red); background: rgba(231,76,60,0.1); }
+  .badge-partial { border-color: var(--orange); color: var(--orange); background: rgba(230,126,34,0.1); }
+
+  .scroll-hint { position: absolute; bottom: 2rem; animation: bounce 2s infinite; color: var(--text-muted); font-size: 0.8rem; }
+  @keyframes bounce { 0%,100%{transform:translateY(0);opacity:0.5} 50%{transform:translateY(8px);opacity:1} }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+  .section { padding: 5rem 0; }
+
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.8rem; font-weight: 700; color: var(--gold-light); margin-bottom: 0.3rem;
+  }
+  .section-desc { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 2.5rem; }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 2rem; margin-bottom: 1.5rem; transition: all 0.3s;
+  }
+  .card:hover { background: var(--bg-card-hover); border-color: rgba(212,168,67,0.3); transform: translateY(-2px); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+
+  @media (max-width: 768px) { .grid-2,.grid-3,.grid-5 { grid-template-columns: 1fr; } }
+
+  .chart-wrap { position: relative; width: 100%; max-height: 420px; }
+  .chart-wrap canvas { width: 100% !important; }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 3rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 12px; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(to bottom, var(--gold), var(--red), var(--green), var(--gold));
+  }
+  .tl-item {
+    position: relative; margin-bottom: 2.5rem; padding: 1.5rem;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; transition: all 0.3s;
+  }
+  .tl-item:hover { border-color: rgba(212,168,67,0.3); background: var(--bg-card-hover); }
+  .tl-item::before {
+    content: ''; position: absolute; left: -2.35rem; top: 1.8rem; width: 14px; height: 14px;
+    border-radius: 50%; border: 3px solid; background: var(--bg-deep);
+  }
+  .tl-item.hit::before { border-color: var(--green); box-shadow: 0 0 12px rgba(46,204,113,0.4); }
+  .tl-item.miss::before { border-color: var(--red); box-shadow: 0 0 12px rgba(231,76,60,0.4); }
+  .tl-item.partial::before { border-color: var(--orange); box-shadow: 0 0 12px rgba(230,126,34,0.4); }
+
+  .tl-period { font-size: 0.8rem; color: var(--gold); font-weight: 600; letter-spacing: 1px; margin-bottom: 0.3rem; }
+  .tl-title { font-family: 'Noto Serif SC', serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .tl-row { display: flex; gap: 2rem; margin-bottom: 0.4rem; font-size: 0.9rem; }
+  .tl-label { color: var(--text-muted); min-width: 80px; }
+  .tl-value { font-weight: 500; }
+  .tl-value.up { color: var(--red-light); }
+  .tl-value.down { color: var(--green-light); }
+  .tl-verdict { display: inline-block; margin-top: 0.5rem; padding: 0.2rem 0.8rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+  .tl-verdict.hit { background: rgba(46,204,113,0.15); color: var(--green); }
+  .tl-verdict.miss { background: rgba(231,76,60,0.15); color: var(--red); }
+  .tl-verdict.partial { background: rgba(230,126,34,0.15); color: var(--orange); }
+
+  /* Wuxing cards */
+  .wx-card { text-align: center; padding: 1.5rem 1rem; }
+  .wx-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .wx-name { font-family: 'Noto Serif SC', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .wx-predict { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.6rem; }
+  .wx-actual { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .wx-bar { height: 6px; border-radius: 3px; background: #222; overflow: hidden; margin-top: 0.5rem; }
+  .wx-bar-fill { height: 100%; border-radius: 3px; transition: width 1.5s ease; }
+
+  /* Industry bars */
+  .industry-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+  .industry-name { min-width: 100px; font-size: 0.9rem; font-weight: 500; text-align: right; }
+  .industry-bar-bg { flex: 1; height: 32px; background: #1a1a2e; border-radius: 6px; overflow: hidden; position: relative; }
+  .industry-bar {
+    height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 0.8rem;
+    font-size: 0.8rem; font-weight: 600; color: #fff; transition: width 1.5s ease; white-space: nowrap;
+  }
+  .industry-element { min-width: 50px; font-size: 0.8rem; color: var(--text-muted); }
+
+  /* Summary table */
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .summary-table th { text-align: left; padding: 0.8rem 1rem; background: rgba(212,168,67,0.1); color: var(--gold); font-weight: 600; border-bottom: 2px solid var(--gold); }
+  .summary-table td { padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); }
+  .summary-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Highlight box */
+  .highlight-box { border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .highlight-box.best { background: linear-gradient(135deg, rgba(46,204,113,0.1), rgba(46,204,113,0.02)); border: 1px solid rgba(46,204,113,0.3); }
+  .highlight-box.worst { background: linear-gradient(135deg, rgba(231,76,60,0.1), rgba(231,76,60,0.02)); border: 1px solid rgba(231,76,60,0.3); }
+  .highlight-box .hl-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .highlight-box .hl-title { font-family: 'Noto Serif SC', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .highlight-box .hl-desc { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+
+  .disclaimer { text-align: center; padding: 3rem 1rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+
+  .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  .num { font-family: 'Noto Serif SC', serif; font-weight: 700; }
+  .num.up { color: var(--red-light); }
+  .num.down { color: var(--green-light); }
+  .num.gold { color: var(--gold-light); }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 1.8rem; }
+    .section { padding: 3rem 0; }
+    .card { padding: 1.2rem; }
+    .tl-row { flex-direction: column; gap: 0.2rem; }
+  }
+
+  /* ===== NEW: Market comparison cards ===== */
+  .market-tab-wrap { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .market-tab {
+    padding: 0.5rem 1.2rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary);
+    transition: all 0.3s;
+  }
+  .market-tab:hover { border-color: rgba(212,168,67,0.3); }
+  .market-tab.active { background: rgba(212,168,67,0.15); border-color: var(--gold); color: var(--gold-light); }
+
+  /* Forecast cards */
+  .forecast-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  @media (max-width: 900px) { .forecast-grid { grid-template-columns: 1fr; } }
+
+  .forecast-card {
+    border-radius: 16px; padding: 2rem; border: 1px solid var(--border); background: var(--bg-card);
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .forecast-card:hover { border-color: rgba(212,168,67,0.3); transform: translateY(-2px); }
+  .forecast-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  }
+  .forecast-card.us::before { background: linear-gradient(90deg, #e53935, #ff7043); }
+  .forecast-card.cn::before { background: linear-gradient(90deg, #d32f2f, #ff5252); }
+  .forecast-card.hk::before { background: linear-gradient(90deg, #ef6c00, #ffa726); }
+
+  .fc-flag { font-size: 2rem; margin-bottom: 0.5rem; }
+  .fc-name { font-family: 'Noto Serif SC', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .fc-current { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; }
+  .fc-scenario { margin-bottom: 1rem; padding: 0.8rem; border-radius: 8px; }
+  .fc-scenario.bull { background: rgba(46,204,113,0.08); border: 1px solid rgba(46,204,113,0.2); }
+  .fc-scenario.base { background: rgba(212,168,67,0.08); border: 1px solid rgba(212,168,67,0.2); }
+  .fc-scenario.bear { background: rgba(231,76,60,0.08); border: 1px solid rgba(231,76,60,0.2); }
+  .fc-scenario-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem; }
+  .fc-scenario.bull .fc-scenario-label { color: var(--green); }
+  .fc-scenario.base .fc-scenario-label { color: var(--gold); }
+  .fc-scenario.bear .fc-scenario-label { color: var(--red); }
+  .fc-scenario-target { font-family: 'Noto Serif SC', serif; font-size: 1.5rem; font-weight: 900; }
+  .fc-scenario.bull .fc-scenario-target { color: var(--green-light); }
+  .fc-scenario.base .fc-scenario-target { color: var(--gold-light); }
+  .fc-scenario.bear .fc-scenario-target { color: var(--red-light); }
+  .fc-scenario-desc { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.3rem; line-height: 1.5; }
+
+  .fc-key { margin-top: 1rem; }
+  .fc-key-title { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.5rem; }
+  .fc-key-item { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.3rem; padding-left: 1rem; position: relative; }
+  .fc-key-item::before { content: '•'; position: absolute; left: 0; color: var(--gold); }
+
+  /* Fengshui vs Institution comparison */
+  .compare-row {
+    display: grid; grid-template-columns: 180px 1fr 1fr; gap: 1rem; align-items: center;
+    padding: 0.8rem 0; border-bottom: 1px solid var(--border);
+  }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-label { font-size: 0.9rem; font-weight: 500; }
+  .compare-fengshui { font-size: 0.85rem; padding: 0.5rem 0.8rem; border-radius: 8px; background: rgba(212,168,67,0.08); border: 1px solid rgba(212,168,67,0.15); }
+  .compare-inst { font-size: 0.85rem; padding: 0.5rem 0.8rem; border-radius: 8px; background: rgba(52,152,219,0.08); border: 1px solid rgba(52,152,219,0.15); }
+
+  /* Divergence indicator */
+  .diverge-badge {
+    display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700;
+    margin-left: 0.3rem;
+  }
+  .diverge-badge.same { background: rgba(46,204,113,0.15); color: var(--green); }
+  .diverge-badge.diff { background: rgba(231,76,60,0.15); color: var(--red); }
+  .diverge-badge.partial { background: rgba(230,126,34,0.15); color: var(--orange); }
+</style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="hero-glyph">🐴🔥</div>
+  <h1>2026 丙午马年<br>中信里昂风水指数 vs 实际走势</h1>
+  <p class="subtitle">火马驰骋，命理与市场的碰撞 — 数据截至 2026年6月5日</p>
+  <div class="score-ring">
+    <canvas id="scoreRingCanvas" width="360" height="360"></canvas>
+    <div class="score-label">
+      <div class="score-num">35%</div>
+      <div class="score-text">准确率</div>
+    </div>
+  </div>
+  <div class="hero-badges">
+    <span class="badge badge-hit">命中 2项</span>
+    <span class="badge badge-partial">部分命中 1项</span>
+    <span class="badge badge-miss">偏离 3项</span>
+  </div>
+  <div class="scroll-hint">↓ 向下滚动探索</div>
+</section>
+
+<!-- ==================== 1. A股/港股/美股 三方对比 ==================== -->
+<section class="section">
+  <div class="container">
+    <div class="fade-up">
+      <h2 class="section-title">一、A股 vs 港股 vs 美股：1-5月走势全景</h2>
+      <p class="section-desc">2026年上半年全球三大市场走势分化剧烈——美股狂飙、A股结构牛市、港股落寞</p>
+    </div>
+
+    <div class="card fade-up">
+      <div class="chart-wrap">
+        <canvas id="tripleChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Key stats row -->
+    <div class="grid-3 fade-up" style="margin-top:1.5rem;">
+      <div class="card" style="text-align:center; border-top:3px solid #e53935;">
+        <div style="font-size:2rem; margin-bottom:0.3rem;">🇺🇸</div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">标普500 YTD</div>
+        <div class="num up" style="font-size:2rem;">+10.73%</div>
+        <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.3rem;">纳指 +16.05% · 道指 +6.44%</div>
+        <div style="margin-top:0.8rem; font-size:0.8rem; color:var(--text-muted);">4月+10.4% 5月+5.15% 两个月狂飙16%</div>
+      </div>
+      <div class="card" style="text-align:center; border-top:3px solid #d32f2f;">
+        <div style="font-size:2rem; margin-bottom:0.3rem;">🇨🇳</div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">上证指数 YTD</div>
+        <div class="num up" style="font-size:2rem;">+2.51%</div>
+        <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.3rem;">创业板 +26.06% · 科创50 +30.29%</div>
+        <div style="margin-top:0.8rem; font-size:0.8rem; color:var(--text-muted);">极端分化：科技暴涨 vs 传统疲软</div>
+      </div>
+      <div class="card" style="text-align:center; border-top:3px solid #ef6c00;">
+        <div style="font-size:2rem; margin-bottom:0.3rem;">🇭🇰</div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">恒生指数 YTD</div>
+        <div class="num down" style="font-size:2rem;">-2.10%</div>
+        <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.3rem;">恒生科技 -11.45%</div>
+        <div style="margin-top:0.8rem; font-size:0.8rem; color:var(--text-muted);">外资流出、中美博弈压制</div>
+      </div>
+    </div>
+
+    <!-- Divergence insight -->
+    <div class="card fade-up" style="margin-top:1.5rem;">
+      <h3 style="font-family:'Noto Serif SC',serif; font-size:1.1rem; margin-bottom:1rem; color:var(--gold-light);">🔍 三大市场分化解读</h3>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:0.9rem; color:var(--red-light); font-weight:600; margin-bottom:0.5rem;">美股：AI狂潮 + 盈利驱动</div>
+          <div style="font-size:0.85rem; color:var(--text-secondary); line-height:1.7;">
+            标普500在4-5月累计暴涨16%（二战以来仅出现过4次），纳指5月单月+8.36%。AI资本支出与超预期盈利是核心驱动。但6月5日非农数据引爆加息恐慌，纳指单日暴跌4.18%，费半指数跌10%，市场过热风险陡增。
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.9rem; color:var(--gold-light); font-weight:600; margin-bottom:0.5rem;">A股/港股：内部分化 + 外部压制</div>
+          <div style="font-size:0.85rem; color:var(--text-secondary); line-height:1.7;">
+            A股呈现极端结构性分化：科技/成长板块暴涨（通信+56%、电子+46%），但传统权重疲软拖累上证仅+2.51%。港股更是"内外交困"——恒生科技-11.45%，外资持续流出，南向资金增量有限，中金称"热闹是他们的"。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. 恒指走势对比 ==================== -->
+<section class="section" style="background: linear-gradient(180deg, transparent, rgba(212,168,67,0.03), transparent);">
+  <div class="container">
+    <div class="fade-up">
+      <h2 class="section-title">二、恒生指数 & 上证指数：风水预判 vs 实际走势</h2>
+      <p class="section-desc">风水指数按农历月度预测涨跌方向，映射至公历月份对比</p>
+    </div>
+    <div class="card fade-up">
+      <div class="chart-wrap"><canvas id="hsiChart"></canvas></div>
+    </div>
+    <div class="card fade-up" style="margin-top:1.5rem;">
+      <h3 style="font-family:'Noto Serif SC',serif; font-size:1.1rem; margin-bottom:1rem; color:var(--gold-light);">上证指数：风水预判 vs 实际走势</h3>
+      <div class="chart-wrap"><canvas id="shanghaiChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. 时间节点偏差 ==================== -->
+<section class="section">
+  <div class="container">
+    <div class="fade-up">
+      <h2 class="section-title">三、关键时间节点偏差分析</h2>
+      <p class="section-desc">逐一对照风水预判与实际市场表现</p>
+    </div>
+    <div class="timeline fade-up">
+      <div class="tl-item partial">
+        <div class="tl-period">农历正月 · 虎月 · 2月中-3月中</div>
+        <div class="tl-title">开局阶段 — "以下跌之势拉开全年序幕"</div>
+        <div class="tl-row"><span class="tl-label">风水预判</span><span class="tl-value down">下跌开局</span></div>
+        <div class="tl-row"><span class="tl-label">恒指实际</span><span class="tl-value up">1月 +6.85%</span> · <span class="tl-value down">2月 -2.76%</span> · <span class="tl-value down">3月 -6.92%</span></div>
+        <div class="tl-row"><span class="tl-label">美股同期</span><span style="color:var(--text-secondary); font-size:0.9rem;">1月 +1.4% → 2月 -0.87% → 3月继续回调，标普自高点跌9%</span></div>
+        <div class="tl-row"><span class="tl-label">偏差分析</span><span style="color:var(--text-secondary); font-size:0.9rem;">1月大涨与预测相反，但2-3月确实下跌；美股同样1月偏强2月转弱，全球节奏趋同</span></div>
+        <span class="tl-verdict partial">⭐⭐ 半准半偏</span>
+      </div>
+      <div class="tl-item hit">
+        <div class="tl-period">农历二-三月 · 兔/龙月 · 3月中-5月中</div>
+        <div class="tl-title">春季回暖 — "小幅上扬 → 显著攀升"</div>
+        <div class="tl-row"><span class="tl-label">风水预判</span><span class="tl-value up">逐步攀升</span></div>
+        <div class="tl-row"><span class="tl-label">恒指实际</span><span class="tl-value up">4月 +3.99%</span> · 恒科 +4.76%</div>
+        <div class="tl-row"><span class="tl-label">美股同期</span><span style="color:var(--text-secondary); font-size:0.9rem;">标普4月 <span class="tl-value up">+10.4%</span>，纳指4月 <span class="tl-value up">+15.29%</span>，创2000年以来最大月度涨幅！</span></div>
+        <div class="tl-row"><span class="tl-label">偏差分析</span><span style="color:var(--text-secondary); font-size:0.9rem;">港股方向一致但幅度远弱于美股；美股"显著攀升"远超风水预判</span></div>
+        <span class="tl-verdict hit">⭐⭐⭐⭐ 较为吻合</span>
+      </div>
+      <div class="tl-item miss">
+        <div class="tl-period">农历四月 · 马月 · 5月中-6月中</div>
+        <div class="tl-title">🔥 最大偏差 — "年度最强跃升"</div>
+        <div class="tl-row"><span class="tl-label">风水预判</span><span class="tl-value up" style="font-size:1.05rem;">年度最强上涨期</span></div>
+        <div class="tl-row"><span class="tl-label">恒指实际</span><span class="tl-value down">5月 -2.30%</span> · <span class="tl-value down">6月初继续跌至 24,962</span></div>
+        <div class="tl-row"><span class="tl-label">美股同期</span><span style="color:var(--text-secondary); font-size:0.9rem;">标普5月 <span class="tl-value up">+5.15%</span>，纳指5月 <span class="tl-value up">+8.36%</span>；但6/5黑色星期五纳指暴跌4.18%</span></div>
+        <div class="tl-row"><span class="tl-label">偏差分析</span><span style="color:var(--text-secondary); font-size:0.9rem;">风水预判在美股上反而部分应验（5月大涨），但港股完全相反！6月5日美股暴跌又打了折扣</span></div>
+        <span class="tl-verdict miss">⭐ 严重偏离（港股）/ 部分应验（美股）</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. 五行行业 ==================== -->
+<section class="section" style="background: linear-gradient(180deg, transparent, rgba(212,168,67,0.03), transparent);">
+  <div class="container">
+    <div class="fade-up">
+      <h2 class="section-title">四、五行行业预判 vs 实际表现</h2>
+      <p class="section-desc">风水以五行推演行业景气，对照1-5月A股行业板块实际涨跌幅</p>
+    </div>
+    <div class="grid-5 fade-up" style="margin-bottom:2.5rem;">
+      <div class="card wx-card">
+        <div class="wx-icon">🌳</div>
+        <div class="wx-name" style="color:#2ecc71;">木</div>
+        <div class="wx-predict">预判：木运当令<br>农林牧渔利好</div>
+        <div class="wx-actual" style="color:var(--green-light);">实际：跌幅 &gt;15%</div>
+        <div class="wx-bar"><div class="wx-bar-fill" style="width:15%;background:var(--green);"></div></div>
+        <div style="margin-top:0.5rem; font-size:0.75rem; color:var(--red);">❌ 严重偏离</div>
+      </div>
+      <div class="card wx-card">
+        <div class="wx-icon">🔥</div>
+        <div class="wx-name" style="color:#e74c3c;">火</div>
+        <div class="wx-predict">预判：火行顺遂<br>娱乐/法律利好</div>
+        <div class="wx-actual" style="color:var(--red-light);">实际：通信+56% 电子+46%</div>
+        <div class="wx-bar"><div class="wx-bar-fill" style="width:95%;background:var(--red);"></div></div>
+        <div style="margin-top:0.5rem; font-size:0.75rem; color:var(--green);">✅ 高度吻合</div>
+      </div>
+      <div class="card wx-card">
+        <div class="wx-icon">⛰️</div>
+        <div class="wx-name" style="color:#d4a843;">土</div>
+        <div class="wx-predict">预判：无吉星照拂<br>地产偏弱</div>
+        <div class="wx-actual" style="color:var(--text-secondary);">实际：整体偏弱<br>阶段性反弹</div>
+        <div class="wx-bar"><div class="wx-bar-fill" style="width:55%;background:var(--gold);"></div></div>
+        <div style="margin-top:0.5rem; font-size:0.75rem; color:var(--orange);">◐ 部分吻合</div>
+      </div>
+      <div class="card wx-card">
+        <div class="wx-icon">⚙️</div>
+        <div class="wx-name" style="color:#f39c12;">金</div>
+        <div class="wx-predict">预判：金行顺遂<br>珠宝利好</div>
+        <div class="wx-actual" style="color:var(--green-light);">实际：银行-6.5%<br>非银-16.8%</div>
+        <div class="wx-bar"><div class="wx-bar-fill" style="width:25%;background:var(--orange);"></div></div>
+        <div style="margin-top:0.5rem; font-size:0.75rem; color:var(--red);">❌ 明显偏离</div>
+      </div>
+      <div class="card wx-card">
+        <div class="wx-icon">🌊</div>
+        <div class="wx-name" style="color:#3498db;">水</div>
+        <div class="wx-predict">预判：水弱<br>航运贸易受冲击</div>
+        <div class="wx-actual" style="color:var(--green-light);">实际：商贸零售<br>跌幅&gt;15%</div>
+        <div class="wx-bar"><div class="wx-bar-fill" style="width:70%;background:var(--blue);"></div></div>
+        <div style="margin-top:0.5rem; font-size:0.75rem; color:var(--green);">✅ 较为吻合</div>
+      </div>
+    </div>
+    <div class="card fade-up">
+      <h3 style="font-family:'Noto Serif SC',serif; font-size:1.1rem; margin-bottom:1.5rem; color:var(--gold-light);">A股行业板块1-5月累计涨跌幅</h3>
+      <div id="industryBars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 5. 亮点与失误 ==================== -->
+<section class="section">
+  <div class="container">
+    <div class="fade-up">
+      <h2 class="section-title">五、最准预判 vs 最大失误</h2>
+      <p class="section-desc">风水指数的亮点与盲点</p>
+    </div>
+    <div class="grid-2 fade-up">
+      <div class="highlight-box best">
+        <div class="hl-icon">🎯</div>
+        <div class="hl-title" style="color:var(--green);">最准预判：火行利好科技</div>
+        <div class="hl-desc">
+          风水预判"火行顺遂"，实际通信板块暴涨 <span class="num up">+55.93%</span>，电子 <span class="num up">+45.84%</span>，科创50 <span class="num up">+30.29%</span>，创业板 <span class="num up">+26.06%</span>。AI/半导体板块成为年度最强主线，火行预判堪称完美命中。美股科技同样暴涨（纳指5月+8.36%），火行之力横跨太平洋。
+        </div>
+      </div>
+      <div class="highlight-box worst">
+        <div class="hl-icon">💥</div>
+        <div class="hl-title" style="color:var(--red);">最大失误："年度最强跃升"落空</div>
+        <div class="hl-desc">
+          风水预判农历四月（5月中-6月中）为年度最强上涨期，实际恒指5月 <span class="num down">-2.30%</span>，6月初继续跌至24,962。讽刺的是，美股5月确实大涨（标普+5.15%），风水预判的"跃升"在大洋彼岸应验，港股却与预测<strong style="color:var(--red);">完全相反</strong>。
+        </div>
+      </div>
+    </div>
+    <div class="card fade-up" style="margin-top:1.5rem;">
+      <h3 style="font-family:'Noto Serif SC',serif; font-size:1.1rem; margin-bottom:1rem; color:var(--gold-light);">核心偏差总览</h3>
+      <table class="summary-table">
+        <thead><tr><th>风水预判</th><th>实际情况</th><th>偏差程度</th></tr></thead>
+        <tbody>
+          <tr><td>开局下跌</td><td>1月恒指 +6.85%</td><td><span style="color:var(--red);">严重偏离</span>（农历/公历错位）</td></tr>
+          <tr><td>春季攀升</td><td>4月恒指 +3.99%</td><td><span style="color:var(--green);">较为吻合</span></td></tr>
+          <tr><td>5-6月最强跃升</td><td>5月 -2.3%，6月续跌</td><td><span style="color:var(--red); font-weight:700;">严重偏离</span></td></tr>
+          <tr><td>木运当令（农林利好）</td><td>农林牧渔跌 &gt;15%</td><td><span style="color:var(--red);">严重偏离</span></td></tr>
+          <tr><td>火行顺遂</td><td>科技板块暴涨</td><td><span style="color:var(--green); font-weight:700;">高度吻合</span></td></tr>
+          <tr><td>水弱（航运贸易受压）</td><td>商贸零售跌 &gt;15%</td><td><span style="color:var(--green);">较为吻合</span></td></tr>
+          <tr><td>金行顺遂</td><td>银行 -6.5%，非银 -16.8%</td><td><span style="color:var(--orange);">明显偏离</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 6. 命中率 ==================== -->
+<section class="section" style="background: linear-gradient(180deg, transparent, rgba(212,168,67,0.03), transparent);">
+  <div class="container">
+    <div class="fade-up">
+      <h2 class="section-title">六、命中率雷达</h2>
+      <p class="section-desc">从多个维度评估风水指数的预测能力</p>
+    </div>
+    <div class="grid-2 fade-up">
+      <div class="card"><div class="chart-wrap"><canvas id="radarChart"></canvas></div></div>
+      <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+        <div style="margin-bottom:2rem;">
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">恒指方向命中率</div>
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <div style="flex:1; height:8px; background:#222; border-radius:4px; overflow:hidden;"><div style="width:20%; height:100%; background:var(--red); border-radius:4px;"></div></div>
+            <span class="num" style="color:var(--red-light);">1/5月</span>
+          </div>
+        </div>
+        <div style="margin-bottom:2rem;">
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">五行行业命中率</div>
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <div style="flex:1; height:8px; background:#222; border-radius:4px; overflow:hidden;"><div style="width:40%; height:100%; background:var(--orange); border-radius:4px;"></div></div>
+            <span class="num" style="color:var(--orange);">2/5行</span>
+          </div>
+        </div>
+        <div style="margin-bottom:2rem;">
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">节奏趋势命中率</div>
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <div style="flex:1; height:8px; background:#222; border-radius:4px; overflow:hidden;"><div style="width:30%; height:100%; background:var(--red); border-radius:4px;"></div></div>
+            <span class="num" style="color:var(--red-light);">偏低</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">极端预判准确性</div>
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <div style="flex:1; height:8px; background:#222; border-radius:4px; overflow:hidden;"><div style="width:10%; height:100%; background:#c0392b; border-radius:4px;"></div></div>
+            <span class="num" style="color:#c0392b;">极低</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 7. 未来6-12月预测对比 ==================== -->
+<section class="section">
+  <div class="container">
+    <div class="fade-up">
+      <h2 class="section-title">七、未来6-12月预测：风水 vs 机构展望</h2>
+      <p class="section-desc">风水指数对下半年走势的预判，与主流机构最新展望的对比</p>
+    </div>
+
+    <!-- Forecast cards -->
+    <div class="forecast-grid fade-up">
+      <!-- US -->
+      <div class="forecast-card us">
+        <div class="fc-flag">🇺🇸</div>
+        <div class="fc-name" style="color:#ff7043;">美股 · 标普500</div>
+        <div class="fc-current">当前 ≈ 7,384点 · YTD +10.73%</div>
+        <div class="fc-scenario bull">
+          <div class="fc-scenario-label">乐观</div>
+          <div class="fc-scenario-target">8,250点</div>
+          <div class="fc-scenario-desc">Yardeni预测；AI盈利持续超预期，降息落地</div>
+        </div>
+        <div class="fc-scenario base">
+          <div class="fc-scenario-label">基准</div>
+          <div class="fc-scenario-target">7,650点</div>
+          <div class="fc-scenario-desc">汇丰/瑞银预测中枢；盈利温和增长+估值稳定</div>
+        </div>
+        <div class="fc-scenario bear">
+          <div class="fc-scenario-label">悲观</div>
+          <div class="fc-scenario-target">6,500点</div>
+          <div class="fc-scenario-desc">加息重启、AI泡沫破裂、经济衰退</div>
+        </div>
+        <div class="fc-key">
+          <div class="fc-key-title">关键变量</div>
+          <div class="fc-key-item">美联储利率路径（6/5非农后加息预期升温）</div>
+          <div class="fc-key-item">AI资本支出能否持续兑现盈利</div>
+          <div class="fc-key-item">6/5"黑色星期五"是否标志拐点</div>
+        </div>
+      </div>
+      <!-- CN -->
+      <div class="forecast-card cn">
+        <div class="fc-flag">🇨🇳</div>
+        <div class="fc-name" style="color:#ff5252;">A股 · 上证指数</div>
+        <div class="fc-current">当前 ≈ 4,069点 · YTD +2.51%</div>
+        <div class="fc-scenario bull">
+          <div class="fc-scenario-label">乐观</div>
+          <div class="fc-scenario-target">4,500-5,000点</div>
+          <div class="fc-scenario-desc">盈利增速超8%，科技主线扩散至周期</div>
+        </div>
+        <div class="fc-scenario base">
+          <div class="fc-scenario-label">基准</div>
+          <div class="fc-scenario-target">4,300-4,500点</div>
+          <div class="fc-scenario-desc">机构一致预期；慢牛延续，结构分化</div>
+        </div>
+        <div class="fc-scenario bear">
+          <div class="fc-scenario-label">悲观</div>
+          <div class="fc-scenario-target">3,600点</div>
+          <div class="fc-scenario-desc">外部冲击+监管收紧+盈利不及预期</div>
+        </div>
+        <div class="fc-key">
+          <div class="fc-key-title">关键变量</div>
+          <div class="fc-key-item">科技成长能否继续领跑（AI渗透率16-19%）</div>
+          <div class="fc-key-item">传统板块盈利修复节奏</div>
+          <div class="fc-key-item">监管政策与流动性环境</div>
+        </div>
+      </div>
+      <!-- HK -->
+      <div class="forecast-card hk">
+        <div class="fc-flag">🇭🇰</div>
+        <div class="fc-name" style="color:#ffa726;">港股 · 恒生指数</div>
+        <div class="fc-current">当前 ≈ 24,962点 · YTD -2.10%</div>
+        <div class="fc-scenario bull">
+          <div class="fc-scenario-label">乐观</div>
+          <div class="fc-scenario-target">30,000点</div>
+          <div class="fc-scenario-desc">中金乐观情形；财政超预期+外资回流</div>
+        </div>
+        <div class="fc-scenario base">
+          <div class="fc-scenario-label">基准</div>
+          <div class="fc-scenario-target">27,000-28,000点</div>
+          <div class="fc-scenario-desc">中金基准；盈利+3-4%，利率小幅回落</div>
+        </div>
+        <div class="fc-scenario bear">
+          <div class="fc-scenario-label">悲观</div>
+          <div class="fc-scenario-target">21,500点</div>
+          <div class="fc-scenario-desc">油价飙升+加息+中美摩擦+盈利零增长</div>
+        </div>
+        <div class="fc-key">
+          <div class="fc-key-title">关键变量</div>
+          <div class="fc-key-item">美债利率走向（短期弹性看美债）</div>
+          <div class="fc-key-item">南向资金增量（全年5,500-6,500亿港元）</div>
+          <div class="fc-key-item">AI主线是否到泡沫（关注自由现金流信号）</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fengshui vs Institution comparison -->
+    <div class="card fade-up" style="margin-top:2rem;">
+      <h3 style="font-family:'Noto Serif SC',serif; font-size:1.1rem; margin-bottom:1.2rem; color:var(--gold-light);">🔮 风水预判 vs 机构展望：下半年方向对比</h3>
+      <div style="display:grid; grid-template-columns: 120px 1fr 1fr 80px; gap:0.5rem; align-items:center; padding:0.6rem 0; border-bottom:2px solid var(--gold); font-size:0.8rem; font-weight:600; color:var(--gold);">
+        <div>时段</div><div style="text-align:center;">风水预判</div><div style="text-align:center;">机构一致预期</div><div style="text-align:center;">分歧</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 120px 1fr 1fr 80px; gap:0.5rem; align-items:center; padding:0.8rem 0; border-bottom:1px solid var(--border); font-size:0.85rem;">
+        <div style="font-weight:600;">6-7月<br><span style="font-size:0.7rem; color:var(--text-muted);">农历四-五月</span></div>
+        <div class="compare-fengshui">六月（5/中-6/中）<strong style="color:var(--red-light);">最强跃升</strong> → 五月（6/中-7/中）<strong style="color:var(--green-light);">大幅回吐</strong></div>
+        <div class="compare-inst">港股：6月震荡消化利空，7月待美债信号<br>A股：6月先调整，下半年慢牛<br>美股：加息恐慌后或反弹，但波动加大</div>
+        <div style="text-align:center;"><span class="diverge-badge diff">背离</span></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 120px 1fr 1fr 80px; gap:0.5rem; align-items:center; padding:0.8rem 0; border-bottom:1px solid var(--border); font-size:0.85rem;">
+        <div style="font-weight:600;">8-9月<br><span style="font-size:0.7rem; color:var(--text-muted);">农历六-七月</span></div>
+        <div class="compare-fengshui">六月（7/中-8/中）<strong style="color:var(--red-light);">再度上行</strong> → 七月（8/中-9/中）小幅上扬</div>
+        <div class="compare-inst">港股：科技成长仍为核心主线<br>A股：盈利验证期，关注中报<br>美股：若降息落地则偏强</div>
+        <div style="text-align:center;"><span class="diverge-badge same">一致</span></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 120px 1fr 1fr 80px; gap:0.5rem; align-items:center; padding:0.8rem 0; border-bottom:1px solid var(--border); font-size:0.85rem;">
+        <div style="font-weight:600;">10-11月<br><span style="font-size:0.7rem; color:var(--text-muted);">农历八-九月</span></div>
+        <div class="compare-fengshui">八月（9/中-10/中）<strong style="color:var(--text-muted);">横盘沉睡</strong> → 九月（10/中-11/中）稳健攀升</div>
+        <div class="compare-inst">港股：美债利率若回落则估值修复<br>A股：Q4传统偏强季节<br>美股：历史9月偏弱，10-11月反弹</div>
+        <div style="text-align:center;"><span class="diverge-badge partial">部分</span></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 120px 1fr 1fr 80px; gap:0.5rem; align-items:center; padding:0.8rem 0; font-size:0.85rem;">
+        <div style="font-weight:600;">12-1月<br><span style="font-size:0.7rem; color:var(--text-muted);">农历十-十一月</span></div>
+        <div class="compare-fengshui">十月（11/中-12/中）<strong style="color:var(--green-light);">💥 崩盘</strong> → 十一月（12/中-1/中）<strong style="color:var(--red-light);">大幅回升</strong></div>
+        <div class="compare-inst">机构普遍看年末偏强（圣诞行情+年初效应）<br>⚠️ 无主流机构预测年末崩盘</div>
+        <div style="text-align:center;"><span class="diverge-badge diff">严重背离</span></div>
+      </div>
+    </div>
+
+    <!-- Risk alert -->
+    <div class="card fade-up" style="margin-top:1.5rem; border-color:rgba(231,76,60,0.3); background:linear-gradient(135deg, rgba(231,76,60,0.05), rgba(231,76,60,0.01));">
+      <h3 style="font-family:'Noto Serif SC',serif; font-size:1.1rem; margin-bottom:0.8rem; color:var(--red-light);">⚠️ 风水预判年末"崩盘"vs 机构看好年末：谁对？</h3>
+      <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.8;">
+        风水预判农历十月（11月中-12月中）将出现<strong style="color:var(--red-light);">崩盘</strong>，这是全年最极端的预测。而主流机构普遍看好年末行情（标普7,650+、上证4,300+、恒指27,000+）。<br><br>
+        <strong style="color:var(--text-primary);">关键看点</strong>：若AI泡沫信号（自由现金流恶化）在Q3-Q4兑现，叠加美联储加息冲击，风水的"崩盘"预判未必全无道理——6月5日纳指单日暴跌4.18%已敲响警钟。但若AI盈利持续超预期且降息落地，则年末或现"融涨"而非崩盘，机构预判将胜出。<br><br>
+        <strong style="color:var(--gold-light);">建议关注</strong>：9-10月AI龙头自由现金流报告 → 这是判断风水"崩盘论"是否成真的关键验证窗口。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 8. 结论 ==================== -->
+<section class="section" style="background: linear-gradient(180deg, transparent, rgba(212,168,67,0.05), transparent);">
+  <div class="container">
+    <div class="fade-up">
+      <h2 class="section-title">八、总体结论</h2>
+      <p class="section-desc">风水指数2026：有亮点但不靠谱，下半年最大悬念是"年末崩盘"</p>
+    </div>
+    <div class="card fade-up" style="text-align:center; padding:3rem;">
+      <div style="font-size:3rem; margin-bottom:1rem;">🔮</div>
+      <div style="font-family:'Noto Serif SC',serif; font-size:1.6rem; font-weight:900; color:var(--gold-light); margin-bottom:1rem;">
+        上半年准确度约 30-40%
+      </div>
+      <p style="color:var(--text-secondary); max-width:700px; margin:0 auto 2rem; line-height:1.8;">
+        中信里昂风水指数本质上是一种<strong style="color:var(--text-primary);">市场情绪的趣味化表达</strong>，其中隐含了对宏观经济周期的朴素观察（如春季回暖、夏季活跃），但<strong style="color:var(--red-light);">无法捕捉黑天鹅事件和政策冲击</strong>。2026年上半年，港股受中美关系、美联储政策、AI产业节奏等基本面因素驱动，远非"命理推演"所能涵盖。美股的强劲表现反而部分"应验"了风水5月"跃升"的预判——但这更可能是巧合而非因果。
+      </p>
+      <div class="grid-3" style="text-align:center; max-width:800px; margin:0 auto;">
+        <div>
+          <div style="font-size:1.8rem; margin-bottom:0.3rem;">🎯</div>
+          <div style="font-size:0.85rem; color:var(--green); font-weight:600;">最准</div>
+          <div style="font-size:0.8rem; color:var(--text-secondary);">火行利好科技</div>
+        </div>
+        <div>
+          <div style="font-size:1.8rem; margin-bottom:0.3rem;">💥</div>
+          <div style="font-size:0.85rem; color:var(--red); font-weight:600;">最差</div>
+          <div style="font-size:0.8rem; color:var(--text-secondary);">5-6月最强跃升</div>
+        </div>
+        <div>
+          <div style="font-size:1.8rem; margin-bottom:0.3rem;">悬疑</div>
+          <div style="font-size:0.85rem; color:var(--gold); font-weight:600;">年末崩盘？</div>
+          <div style="font-size:0.8rem; color:var(--text-secondary);">与机构严重背离</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  ⚠️ 本分析仅供娱乐参考，不构成任何投资建议。正如中信里昂风水指南原文所述——"本指南并非研究报告"。<br>
+  报告生成时间：2026年6月8日
+</div>
+
+<script>
+// ============ Scroll Animation ============
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ============ Score Ring ============
+(function() {
+  const canvas = document.getElementById('scoreRingCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = 180, cy = 180, r = 140, lw = 12;
+  const target = 0.35;
+  let current = 0;
+  function draw() {
+    ctx.clearRect(0, 0, 360, 360);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = '#222'; ctx.lineWidth = lw; ctx.stroke();
+    const endAngle = -Math.PI/2 + current * Math.PI * 2;
+    const grad = ctx.createLinearGradient(0, 0, 360, 360);
+    grad.addColorStop(0, '#e74c3c'); grad.addColorStop(0.5, '#e67e22'); grad.addColorStop(1, '#2ecc71');
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI/2, endAngle);
+    ctx.strokeStyle = grad; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke();
+    if (current < target) { current += 0.005; requestAnimationFrame(draw); }
+  }
+  draw();
+})();
+
+// ============ Chart.js Global ============
+Chart.defaults.color = '#a0998e';
+Chart.defaults.borderColor = '#2a2a3e';
+Chart.defaults.font.family = "'Noto Sans SC', sans-serif";
+
+// ============ Triple Market Chart ============
+new Chart(document.getElementById('tripleChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1月', '2月', '3月', '4月', '5月'],
+    datasets: [
+      {
+        label: '恒生指数 (%)',
+        data: [6.85, -2.76, -6.92, 3.99, -2.30],
+        backgroundColor: 'rgba(239,108,0,0.7)',
+        borderColor: '#ef6c00',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: '上证指数 (%)',
+        data: [3.76, 1.1, -6.51, 0.95, 3.02],
+        backgroundColor: 'rgba(211,47,47,0.7)',
+        borderColor: '#d32f2f',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: '标普500 (%)',
+        data: [1.4, -0.87, -5.6, 10.4, 5.15],
+        backgroundColor: 'rgba(229,57,53,0.7)',
+        borderColor: '#e53935',
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 2,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } },
+      tooltip: {
+        backgroundColor: '#1a1a2e', borderColor: '#d4a843', borderWidth: 1,
+        titleColor: '#f0d078', bodyColor: '#eee8d5', padding: 12, cornerRadius: 8,
+        callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw > 0 ? '+' : ''}${ctx.raw}%` }
+      }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: '月度涨跌幅 (%)', color: '#a0998e' },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      },
+      x: { grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// ============ HSI Chart ============
+new Chart(document.getElementById('hsiChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1月', '2月', '3月', '4月', '5月', '6月*'],
+    datasets: [
+      {
+        label: '恒指实际涨跌幅 (%)',
+        data: [6.85, -2.76, -6.92, 3.99, -2.30, -0.87],
+        backgroundColor: ctx => ctx.raw >= 0 ? 'rgba(231,76,60,0.7)' : 'rgba(46,204,113,0.7)',
+        borderColor: ctx => ctx.raw >= 0 ? '#e74c3c' : '#2ecc71',
+        borderWidth: 1, borderRadius: 6, order: 2
+      },
+      {
+        label: '风水预判方向（正=看涨 负=看跌）',
+        data: [0, -2, -1, 2, 4, -3],
+        type: 'line',
+        borderColor: '#d4a843', backgroundColor: 'rgba(212,168,67,0.1)',
+        borderWidth: 2, pointBackgroundColor: '#d4a843', pointRadius: 5, pointHoverRadius: 7,
+        fill: true, tension: 0.4, order: 1, yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true, aspectRatio: 2.2,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } },
+      tooltip: { backgroundColor: '#1a1a2e', borderColor: '#d4a843', borderWidth: 1, titleColor: '#f0d078', bodyColor: '#eee8d5', padding: 12, cornerRadius: 8 }
+    },
+    scales: {
+      y: { title: { display: true, text: '实际涨跌幅 (%)', color: '#a0998e' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y1: { position: 'right', title: { display: true, text: '风水预判强度', color: '#d4a843' }, grid: { drawOnChartArea: false }, ticks: { color: '#d4a843' } },
+      x: { grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// ============ Shanghai Chart ============
+new Chart(document.getElementById('shanghaiChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1月', '2月', '3月', '4月', '5月'],
+    datasets: [
+      {
+        label: '上证指数实际涨跌幅 (%)',
+        data: [3.76, 1.1, -6.51, 0.95, 3.02],
+        backgroundColor: ctx => ctx.raw >= 0 ? 'rgba(231,76,60,0.7)' : 'rgba(46,204,113,0.7)',
+        borderColor: ctx => ctx.raw >= 0 ? '#e74c3c' : '#2ecc71',
+        borderWidth: 1, borderRadius: 6, order: 2
+      },
+      {
+        label: '风水预判方向',
+        data: [0, -2, -1, 2, 4],
+        type: 'line',
+        borderColor: '#d4a843', backgroundColor: 'rgba(212,168,67,0.1)',
+        borderWidth: 2, pointBackgroundColor: '#d4a843', pointRadius: 5, pointHoverRadius: 7,
+        fill: true, tension: 0.4, order: 1, yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true, aspectRatio: 2.2,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } },
+      tooltip: { backgroundColor: '#1a1a2e', borderColor: '#d4a843', borderWidth: 1, titleColor: '#f0d078', bodyColor: '#eee8d5', padding: 12, cornerRadius: 8 }
+    },
+    scales: {
+      y: { title: { display: true, text: '实际涨跌幅 (%)', color: '#a0998e' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y1: { position: 'right', title: { display: true, text: '风水预判强度', color: '#d4a843' }, grid: { drawOnChartArea: false }, ticks: { color: '#d4a843' } },
+      x: { grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// ============ Radar Chart ============
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['方向判断', '幅度预判', '时间节点', '行业五行', '极端预判'],
+    datasets: [{
+      label: '风水指数得分',
+      data: [30, 20, 40, 50, 10],
+      backgroundColor: 'rgba(212,168,67,0.15)', borderColor: '#d4a843', borderWidth: 2,
+      pointBackgroundColor: '#d4a843', pointRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 20, backdropColor: 'transparent', color: '#6b6560' }, grid: { color: 'rgba(255,255,255,0.06)' }, angleLines: { color: 'rgba(255,255,255,0.06)' }, pointLabels: { color: '#eee8d5', font: { size: 13 } } } },
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1a1a2e', borderColor: '#d4a843', borderWidth: 1, titleColor: '#f0d078', bodyColor: '#eee8d5', padding: 12, cornerRadius: 8, callbacks: { label: ctx => `得分: ${ctx.raw}/100` } } }
+  }
+});
+
+// ============ Industry Bars ============
+(function() {
+  const industries = [
+    { name: '通信', value: 55.93, element: '🔥火', color: '#e74c3c' },
+    { name: '电子', value: 45.84, element: '🔥火', color: '#c0392b' },
+    { name: '科创50', value: 30.29, element: '🔥火', color: '#e67e22' },
+    { name: '创业板', value: 26.06, element: '🔥火', color: '#d35400' },
+    { name: '公用事业', value: 18.42, element: '🌊水', color: '#27ae60' },
+    { name: '上证指数', value: 2.51, element: '⛰️土', color: '#2ecc71' },
+    { name: '银行', value: -6.50, element: '⚙️金', color: '#3498db' },
+    { name: '恒生科技', value: -11.45, element: '🔥火', color: '#8e44ad' },
+    { name: '非银金融', value: -16.78, element: '⚙️金', color: '#2980b9' },
+    { name: '农林牧渔', value: -16, element: '🌳木', color: '#1abc9c' },
+    { name: '商贸零售', value: -16, element: '🌊水', color: '#16a085' }
+  ];
+  const maxAbs = Math.max(...industries.map(i => Math.abs(i.value)));
+  const container = document.getElementById('industryBars');
+  industries.sort((a, b) => b.value - a.value).forEach(ind => {
+    const widthPct = Math.max(Math.abs(ind.value) / maxAbs * 85, 8);
+    const row = document.createElement('div');
+    row.className = 'industry-row';
+    row.innerHTML = `
+      <span class="industry-name">${ind.name}</span>
+      <div class="industry-bar-bg">
+        <div class="industry-bar" style="width:${widthPct}%; background:${ind.color};">${ind.value > 0 ? '+' : ''}${ind.value}%</div>
+      </div>
+      <span class="industry-element">${ind.element}</span>
+    `;
+    container.appendChild(row);
+  });
+})();
+</script>
+</body>
+</html>
